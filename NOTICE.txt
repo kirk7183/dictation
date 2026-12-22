@@ -1,4 +1,4 @@
-Advisor Dictation V4
+Dictation
 
 Live transcription uses the Vosk assets described below.
 Second pass uses the English Whisper Base model from OpenAI.
@@ -6,7 +6,7 @@ The WebGPU encoder (FP32) and WebAssembly decoder (Q8) are from
 https://huggingface.co/onnx-community/whisper-base.en
 Revision 51eefc0af78b103839eda9e7e4f4186acc6517fe.
 Only encoder_model.onnx and decoder_model_merged_quantized.onnx are
-loaded from the ONNX directory. Other weights are evaluation copies.
+loaded from the ONNX directory.
 Transformers.js 3.8.1 is distributed under Apache 2.0, see transformers-LICENSE.txt.
 ONNX Runtime Web is distributed under MIT, see onnxruntime-LICENSE.txt.
 The local CPU fallback uses whisper.cpp and the Base English Q5_1 weights

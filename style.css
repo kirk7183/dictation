@@ -141,9 +141,7 @@ button:enabled:hover { background: var(--light-green); border-color: #a0b6a3; }
 }
 .review-engine-label { color: var(--muted); }
 #review-engine { color: var(--green); font-weight: 650; }
-.sample { border-top: 1px solid var(--outline); margin-top: auto; padding-top: 8px; }
-.sample-button, .quiet { border-color: transparent; }
-.play { width: 0; height: 0; border: 5px solid transparent; border-left: 8px solid currentColor; border-right: 0; }
+.quiet { border-color: transparent; }
 
 .notes-controls { display: flex; gap: 4px; }
 textarea {
@@ -197,13 +195,11 @@ textarea::placeholder { color: var(--muted); }
   background: #eeede6;
   color: var(--muted);
 }
-[data-state="sample"] .state { color: var(--accent); background: var(--light-accent); }
 textarea[readonly] {
   background: #f4f7ee;
   border-color: #8a9c85;
 }
 #retry-button { flex: 1 1 100%; }
-.sample { display: flex; flex-wrap: wrap; gap: 0 4px; }
 .review {
   margin-top: 18px;
   padding: 12px 15px 15px;

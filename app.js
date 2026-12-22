@@ -2,10 +2,7 @@ import { prepare, createSession } from './engine.js';
 
 const SAMPLE_RATE = 16000;
 const MAX_SAMPLES = 120 * SAMPLE_RATE;
-const SAMPLE_INTERVAL = 40;
-const SAMPLE_CHUNK = SAMPLE_RATE * SAMPLE_INTERVAL / 1000;
 const AudioContext = window.AudioContext || window.webkitAudioContext;
-const OfflineAudioContext = window.OfflineAudioContext || window.webkitOfflineAudioContext;
 
 const recorder = document.querySelector('.recorder');
 const stateLabel = document.querySelector('#recording-state');
@@ -16,8 +13,6 @@ const meter = document.querySelector('#input-level');
 const record = document.querySelector('#record-button');
 const pause = document.querySelector('#pause-button');
 const stop = document.querySelector('#stop-button');
-const sample = document.querySelector('#sample-button');
-const financeSample = document.querySelector('#finance-sample-button');
 const retry = document.querySelector('#retry-button');
 const transcript = document.querySelector('#transcript');
 const copy = document.querySelector('#copy-button');
@@ -38,10 +33,8 @@ const labels = {
   unavailable: 'Model unavailable',
   ready: 'Ready',
   opening: 'Requesting mic',
-  loadingSample: 'Opening sample',
   recording: 'Recording',
   paused: 'Paused',
-  sample: 'Sample running',
   finishing: 'Finishing',
   error: 'Needs attention'
 };
@@ -56,7 +49,7 @@ let restoreRecorderFocus = false;
 
 function setState(next, message) {
   const previousFocus = document.activeElement;
-  if ([record, pause, stop, sample, financeSample, retry].includes(previousFocus)) {
+  if ([record, pause, stop, retry].includes(previousFocus)) {
     restoreRecorderFocus = true;
   } else if (previousFocus !== document.body) {
     restoreRecorderFocus = false;
@@ -69,22 +62,19 @@ function setState(next, message) {
 
   const available = next === 'ready' || next === 'error';
   const capturingMic = next === 'recording' || next === 'paused';
-  const canStop = capturingMic || next === 'loadingSample' || next === 'sample';
-  record.hidden = canStop || next === 'unavailable';
+  record.hidden = capturingMic || next === 'unavailable';
   record.disabled = !available;
-  sample.disabled = !available;
-  financeSample.disabled = !available;
   retry.hidden = next !== 'unavailable';
   pause.hidden = !capturingMic;
   pause.textContent = next === 'paused' ? 'Resume' : 'Pause';
-  stop.hidden = !canStop;
-  transcript.readOnly = capturingMic || next === 'sample' || next === 'finishing';
+  stop.hidden = !capturingMic;
+  transcript.readOnly = capturingMic || next === 'finishing';
   notesMode.textContent = transcript.readOnly ? 'Live transcript' : 'Editable notes';
   updateNotes();
 
   if (restoreRecorderFocus && (previousFocus.hidden || previousFocus.disabled || previousFocus === document.body)) {
     if (available) record.focus();
-    else if (canStop) stop.focus();
+    else if (capturingMic) stop.focus();
     else if (next === 'unavailable') retry.focus();
   }
 }
@@ -172,8 +162,6 @@ async function startReview(run, firstPass) {
 }
 
 function disposeAudio(run) {
-  clearInterval(run.sampleTimer);
-  run.abort?.abort();
   if (run.processor) {
     run.processor.onaudioprocess = null;
     run.processor.disconnect();
@@ -311,40 +299,6 @@ function streamTrackEnd(run) {
   }
 }
 
-async function startSample(path) {
-  closeReview();
-  const run = { samples: 0, abort: new AbortController() };
-  active = run;
-  updateTime(0);
-  setState('loadingSample', 'Opening the local sample…');
-  try {
-    const response = await fetch(path, { signal: run.abort.signal });
-    if (!response.ok) throw new Error('Sample unavailable');
-    const decoder = new OfflineAudioContext(1, 1, SAMPLE_RATE);
-    const buffer = await decoder.decodeAudioData(await response.arrayBuffer());
-    if (active !== run) return;
-    const mono = buffer.getChannelData(0).slice();
-    for (let channel = 1; channel < buffer.numberOfChannels; channel++) {
-      const source = buffer.getChannelData(channel);
-      for (let index = 0; index < mono.length; index++) mono[index] += source[index];
-    }
-    if (buffer.numberOfChannels > 1) {
-      for (let index = 0; index < mono.length; index++) mono[index] /= buffer.numberOfChannels;
-    }
-
-    begin(run);
-    if (active !== run) return;
-    setState('sample', 'Transcribing the sample at speaking speed. Playback is muted.');
-    run.sampleTimer = setInterval(() => {
-      if (active !== run || state !== 'sample') return;
-      feed(run, mono.subarray(run.samples, run.samples + SAMPLE_CHUNK));
-      if (run.samples === mono.length) void finish(run, 'Sample complete. You can edit or copy the transcript.');
-    }, SAMPLE_INTERVAL);
-  } catch {
-    fail(run, 'The local sample could not be transcribed. Try again or record with your microphone.');
-  }
-}
-
 async function loadModel() {
   setState('loading', 'Preparing the local speech model…');
   try {
@@ -361,8 +315,6 @@ window.addEventListener('review-engine', ({ detail }) => {
   reviewEngine.dataset.mode = detail.mode;
   reviewEngine.textContent = detail.label;
 });
-sample.addEventListener('click', () => void startSample('./sample.wav'));
-financeSample.addEventListener('click', () => void startSample('./finance.wav'));
 retry.addEventListener('click', loadModel);
 stop.addEventListener('click', () => {
   if (active) void finish(active, 'Transcript ready to edit or copy.');
@@ -424,7 +376,3 @@ window.addEventListener('pagehide', () => {
 });
 
 void loadModel();
-
-for (const [button, file] of [[sample, 'sample.wav'], [financeSample, 'finance.wav']]) {
-  fetch(file, {method: 'HEAD'}).then(response => { button.hidden = !response.ok; }).catch(() => {});
-}

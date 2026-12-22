@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f6f2ec">
+    <title>Advisor Dictation V4 — Live dictation</title>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="./style.css">
+    <script type="module" src="./app.js"></script>
+  </head>
+  <body>
+    <header class="masthead">
+      <div class="masthead-inner">
+        <div class="identity"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span> Advisor Dictation V4</div>
+
+      </div>
+    </header>
+
+    <main>
+      <div class="intro">
+        <div>
+          <h1>Live dictation<span aria-hidden="true">.</span></h1>
+          <p>Speak in English to see text as you talk. After you stop, a second pass can suggest a revision while you edit.</p>
+        </div>
+        <span class="privacy"><span class="privacy-dot" aria-hidden="true"></span> Audio stays on this device</span>
+      </div>
+
+      <div class="workspace">
+        <section class="panel recorder" aria-labelledby="recorder-heading" data-state="loading">
+          <div class="panel-header">
+            <h2 id="recorder-heading">Recorder</h2>
+            <span id="recording-state" class="state"><span aria-hidden="true"></span> Loading model</span>
+          </div>
+          <div class="console">
+            <div class="console-top">
+              <span>Elapsed</span>
+              <span>2 min limit</span>
+            </div>
+            <div id="timer" class="timer">00:00</div>
+            <div class="level-display">
+              <span>Input level</span>
+              <meter id="input-level" min="0" max="1" value="0" aria-label="Audio input level"></meter>
+            </div>
+          </div>
+          <div class="controls">
+            <button type="button" class="primary" id="record-button" disabled><span class="record-dot" aria-hidden="true"></span> Record</button>
+            <button type="button" id="pause-button" hidden>Pause</button>
+            <button type="button" class="primary" id="stop-button" hidden>Stop</button>
+            <button type="button" class="primary" id="retry-button" hidden>Retry loading</button>
+          </div>
+          <p id="status-message" class="status" role="status">Preparing the local speech model…</p>
+          <p class="review-engine-status">
+            <span class="review-engine-label">Second pass</span>
+            <span id="review-engine" role="status" data-mode="loading">Preparing Whisper</span>
+          </p>
+          <div class="sample">
+            <button type="button" class="sample-button" hidden id="sample-button" disabled><span class="play" aria-hidden="true"></span> Try sample</button>
+            <button type="button" class="sample-button" hidden id="finance-sample-button" disabled><span class="play" aria-hidden="true"></span> Financial sample</button>
+          </div>
+        </section>
+
+        <section class="panel notes" aria-labelledby="transcript-heading">
+          <div class="panel-header">
+            <h2 id="transcript-heading"><label for="transcript">Transcript</label></h2>
+            <div class="notes-controls">
+              <button type="button" id="copy-button" disabled>Copy</button>
+              <button type="button" class="quiet" id="clear-button" disabled>Clear</button>
+            </div>
+          </div>
+          <textarea id="transcript" placeholder="Live text appears here once you start speaking." spellcheck="false" autocomplete="off"></textarea>
+          <div class="notes-footer"><span id="word-count">0 words</span><span id="notes-mode">Editable notes</span></div>
+          <section class="review" id="review-panel" aria-labelledby="review-heading" hidden>
+            <div class="review-header">
+              <h3 id="review-heading"><span aria-hidden="true"></span> Second pass</h3>
+              <button type="button" class="quiet" id="review-dismiss-button">Dismiss</button>
+            </div>
+            <p id="review-status" class="review-status" role="status"></p>
+            <p id="review-text" dir="auto" tabindex="0" aria-label="Whisper suggestion" hidden></p>
+            <div class="review-actions" id="review-actions" hidden>
+              <button type="button" id="review-use-button">Use suggestion</button>
+            </div>
+          </section>
+        </section>
+      </div>
+    </main>
+  </body>
+</html>

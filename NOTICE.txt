@@ -1,0 +1,24 @@
+Advisor Dictation V4
+
+Live transcription uses the Vosk assets described below.
+Second pass uses the English Whisper Base model from OpenAI.
+The WebGPU encoder (FP32) and WebAssembly decoder (Q8) are from
+https://huggingface.co/onnx-community/whisper-base.en
+Revision 51eefc0af78b103839eda9e7e4f4186acc6517fe.
+Only encoder_model.onnx and decoder_model_merged_quantized.onnx are
+loaded from the ONNX directory. Other weights are evaluation copies.
+Transformers.js 3.8.1 is distributed under Apache 2.0, see transformers-LICENSE.txt.
+ONNX Runtime Web is distributed under MIT, see onnxruntime-LICENSE.txt.
+The local CPU fallback uses whisper.cpp and the Base English Q5_1 weights
+from https://huggingface.co/ggerganov/whisper.cpp
+See whisper-cpp-LICENSE.txt and whisper-LICENSE.txt.
+
+Vosk Browser 0.0.8 by Ciaran O'Reilly and contributors
+https://registry.npmjs.org/vosk-browser/-/vosk-browser-0.0.8.tgz
+Vosk API and vosk-model-small-en-us-0.15 by Alpha Cephei and contributors
+https://alphacephei.com/vosk/models/vosk-model-small-en-us-0.15.zip
+
+The model files were repackaged as model.tar.gz for browser loading.
+Apache License 2.0 is included in LICENSE-vosk.txt.
+The embedded Vosk Browser worker was modified to use static JavaScript closures for createNamedFunction, craftInvokerFunction and __emval_get_method_caller, so it runs under a policy that disallows JavaScript eval.
+This build uses the in-memory filesystem only. The model is loaded directly from the local server and is not persisted to IndexedDB.

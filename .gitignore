@@ -1,0 +1,6 @@
+*.wav
+*.log
+.env*
+node_modules/
+*_fp16.onnx
+decoder_model_merged.onnx
